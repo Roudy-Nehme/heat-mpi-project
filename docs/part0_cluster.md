@@ -89,3 +89,29 @@ may therefore limit the speedup of the parallel heat solver.
 
 The reported bandwidth values are estimates from ping-pong
 timing, not independent network throughput measurements.
+
+### Consolidated Communication Model Results
+
+The following parameters are approximate estimates derived from
+the MPI ping-pong benchmarks. Startup latency is t_s, and bandwidth
+is the estimated effective bandwidth from the linear model.
+
+| Communication Pair | t_s (microseconds) | Model Bandwidth (MB/s) | Tailscale Connection |
+|---|---:|---:|---|
+| Roudy (same VM) | 0.222 | 4086.409 | Local (not applicable) |
+| Bob (same VM) | 0.584 | 2811.470 | Local (not applicable) |
+| Charbel (same VM) | 0.187 | 4032.560 | Local (not applicable) |
+| Roudy-Bob | 68166 | 0.156 | DERP (Paris) |
+| Roudy-Charbel | 68238 | 0.223 | DERP (Frankfurt) |
+| Bob-Charbel | 71636 | 0.216 | DERP (Frankfurt) |
+
+Cross-VM Tailscale connection types were verified on
+November 17, 2026. All three pairs used DERP relays during
+these checks; direct peer-to-peer connections were not established.
+
+Connection types can change over time. These checks document
+the observed routing status, not necessarily the routing state
+during every earlier benchmark run.
+
+The linear communication model is approximate, particularly
+for cross-VM traffic, where timing variability was substantial.
