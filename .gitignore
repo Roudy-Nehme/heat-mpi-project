@@ -20,3 +20,6 @@ __pycache__/
 
 # Temporary benchmark files
 *.tmp
+
+# Fast MPI benchmark executable
+/pingpong_remote_fast

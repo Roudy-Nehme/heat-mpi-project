@@ -1,0 +1,4 @@
+pair,startup_latency_ms,transfer_us_per_byte,model_bandwidth_MBps
+Bob-Charbel,71.636,4.62528,0.216
+Roudy-Bob,68.166,6.4049,0.156
+Roudy-Charbel,68.238,4.48539,0.223
