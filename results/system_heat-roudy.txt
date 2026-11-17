@@ -1,0 +1,9 @@
+HOSTNAME: heat-roudy
+UBUNTU: 24.04
+VCPUS: 2
+Mem:           3.8Gi       542Mi       1.7Gi       1.3Mi       1.8Gi       3.3Gi
+mpirun (Open MPI) 4.1.6
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+cmake version 3.28.3
+git version 2.43.0
+Python libraries: OK

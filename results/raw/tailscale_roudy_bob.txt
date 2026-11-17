@@ -1,0 +1,10 @@
+pong from heat-ibrahim (100.117.174.101) via DERP(ams) in 165ms
+pong from heat-ibrahim (100.117.174.101) via DERP(ams) in 185ms
+pong from heat-ibrahim (100.117.174.101) via DERP(ams) in 196ms
+pong from heat-ibrahim (100.117.174.101) via DERP(ams) in 177ms
+pong from heat-ibrahim (100.117.174.101) via DERP(ams) in 175ms
+pong from heat-ibrahim (100.117.174.101) via DERP(ams) in 161ms
+pong from heat-ibrahim (100.117.174.101) via DERP(ams) in 153ms
+pong from heat-ibrahim (100.117.174.101) via DERP(ams) in 160ms
+pong from heat-ibrahim (100.117.174.101) via DERP(ams) in 167ms
+pong from heat-ibrahim (100.117.174.101) via DERP(ams) in 162ms

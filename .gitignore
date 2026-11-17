@@ -1,0 +1,22 @@
+# Compiled programs
+/hello_mpi
+/pingpong
+/pingpong_sweep
+/pingpong_remote
+/heat
+
+# CMake build files
+/build/
+/cmake-build-*/
+
+# Python temporary files
+__pycache__/
+*.pyc
+
+# Editor and system files
+.vscode/
+.DS_Store
+*~
+
+# Temporary benchmark files
+*.tmp
