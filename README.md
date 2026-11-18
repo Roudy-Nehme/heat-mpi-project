@@ -79,3 +79,27 @@ Results:
   results/plots/serial_convergence.png
   results/stability_case1_summary.txt
   results/plots/stability_case1_comparison.png
+
+## MPI Strip Solver (Part 2)
+
+The MPI solver distributes interior grid rows across processes.
+Neighboring ranks exchange ghost rows using MPI_Sendrecv.
+
+### Build
+Run: make
+
+This builds heat (serial) and heat_strips (MPI).
+
+### Run
+mpirun --oversubscribe -np 3 ./heat_strips --decomp strips --case V --N 32 --r 0.2 --steps 256 --out /tmp/mpi_heat.bin
+
+### Validation
+Compare binary output with the serial solver using cmp.
+
+Three-VM Tailscale validation:
+./scripts/check_strips_3vm.sh
+
+Implementation: docs/part2_strips.md
+Test results: results/part2_3vm_validation.log
+
+Note: The serial and MPI solvers currently use separate executables.

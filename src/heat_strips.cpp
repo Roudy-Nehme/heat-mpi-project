@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -84,7 +85,6 @@ int main(int argc, char** argv) {
 
     int owned = base + (rank < extra ? 1 : 0);
     int first = 1 + rank * base + std::min(rank, extra);
-    int last = first + owned - 1;
 
     // Owned rows plus bottom and top ghost rows.
     std::vector<double> local(
@@ -138,6 +138,9 @@ int main(int argc, char** argv) {
     double t_comm = 0.0;
     double t_comp = 0.0;
 
+    MPI_Barrier(MPI_COMM_WORLD);
+    const double total_start = MPI_Wtime();
+
     for (int step = 0; step < steps; ++step) {
         double start_time = MPI_Wtime();
 
@@ -178,24 +181,49 @@ int main(int argc, char** argv) {
         t_comp += MPI_Wtime() - start_time;
     }
 
-    double max_comm = 0.0;
-    double max_comp = 0.0;
+
+    const double local_total = MPI_Wtime() - total_start;
+
+    double max_comm = 0.0, max_comp = 0.0;
 
     MPI_Reduce(&t_comm, &max_comm, 1, MPI_DOUBLE,
                MPI_MAX, 0, MPI_COMM_WORLD);
-
     MPI_Reduce(&t_comp, &max_comp, 1, MPI_DOUBLE,
                MPI_MAX, 0, MPI_COMM_WORLD);
 
-    if (rank == 0) {
-        std::cout << "Case " << case_name << " after " << steps
-                  << " MPI time steps\n";
-        std::cout << "Near-corner temperature: "
-                  << local[width + 1] << "\n";
-        std::cout << "max_t_comm=" << max_comm
-                  << " max_t_comp=" << max_comp << "\n";
+    double local_inf = 0.0;
+    double local_sum = 0.0;
+
+    if (case_name == "V") {
+        const double h = 1.0 / N;
+        const double time = steps * r * h * h;
+
+        for (int j = 1; j <= owned; ++j) {
+            const double y = (first + j - 1) * h;
+
+            for (int i = 0; i <= N; ++i) {
+                const double x = i * h;
+                const double exact =
+                    std::sin(pi * x) * std::sin(pi * y)
+                    * std::exp(-2.0 * pi * pi * time);
+
+                const double error =
+                    std::abs(local[j * width + i] - exact);
+
+                local_inf = std::max(local_inf, error);
+                local_sum += error * error;
+            }
+        }
     }
 
+    double err_inf = 0.0, global_sum = 0.0;
+
+    if (case_name == "V") {
+        MPI_Reduce(&local_inf, &err_inf, 1, MPI_DOUBLE,
+                   MPI_MAX, 0, MPI_COMM_WORLD);
+        MPI_Reduce(&local_sum, &global_sum, 1, MPI_DOUBLE,
+                   MPI_SUM, 0, MPI_COMM_WORLD);
+    }
 
     // Collect all owned interior rows on rank 0.
     // MPI_Gatherv supports uneven strip sizes.
@@ -260,9 +288,6 @@ int main(int argc, char** argv) {
             if (!out) {
                 std::cerr << "Error writing binary output\n";
                 write_ok = 0;
-            } else {
-                std::cout << "Binary grid saved: "
-                          << output_path << "\n";
             }
         }
 
@@ -276,27 +301,31 @@ int main(int argc, char** argv) {
         }
     }
 
-    int info[4] = {rank, first, last, owned};
-    std::vector<int> all_info;
 
-    if (rank == 0)
-        all_info.resize(4 * P);
+    double max_total = 0.0;
 
-    MPI_Gather(info, 4, MPI_INT,
-               rank == 0 ? all_info.data() : nullptr,
-               4, MPI_INT, 0, MPI_COMM_WORLD);
+    MPI_Reduce(&local_total, &max_total, 1, MPI_DOUBLE,
+               MPI_MAX, 0, MPI_COMM_WORLD);
 
     if (rank == 0) {
-        std::cout << "N=" << N << " P=" << P << "\n";
+        std::cout << std::setprecision(12)
+                  << "decomp=strips"
+                  << " case=" << case_name
+                  << " P=" << P
+                  << " N=" << N
+                  << " r=" << r
+                  << " steps=" << steps
+                  << " t_total=" << max_total
+                  << " t_comp=" << max_comp
+                  << " t_comm=" << max_comm;
 
-        for (int p = 0; p < P; ++p) {
-            int k = 4 * p;
-            std::cout << "Rank " << all_info[k]
-                      << ": rows " << all_info[k + 1]
-                      << ".." << all_info[k + 2]
-                      << " owned=" << all_info[k + 3]
-                      << " plus 2 ghost rows\n";
+        if (case_name == "V") {
+            std::cout << " err_inf=" << err_inf
+                      << " err_l2h="
+                      << (std::sqrt(global_sum) / N);
         }
+
+        std::cout << "\n";
     }
 
     MPI_Finalize();
