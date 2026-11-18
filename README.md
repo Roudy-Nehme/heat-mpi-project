@@ -38,7 +38,8 @@ mpirun --hostfile hosts -np 6 \
 ## Current Development Status
 Part 0: Cluster setup and network benchmarking.
 
-Parts 1-4: Implementation and analysis pending.
+Part 1: Serial solver tested; final checks in progress.
+Parts 2-4: Implementation and analysis pending.
 
 ## Results
 Raw benchmark measurements are stored in results/raw/.
@@ -46,3 +47,35 @@ Raw benchmark measurements are stored in results/raw/.
 ## AI Usage
 AI-assisted interactions are documented in llm_log/.
 Complete conversation transcripts are being collected.
+
+## Part 1: Serial Heat Solver
+
+Build:
+  make
+
+Run Case 1:
+  ./heat --decomp serial --case 1 --N 32 --r 0.2 --steps 1000 --out case1.bin
+
+Run Case 2:
+  ./heat --decomp serial --case 2 --N 32 --r 0.2 --steps 1000 --out case2.bin
+
+Run Case V:
+  ./heat --decomp serial --case V --N 64 --r 0.2 --steps 1024 --out caseV.bin
+
+Options:
+  --decomp : serial (MPI modes will be added later)
+  --case   : 1, 2, or V
+  --N      : grid intervals per direction
+  --r      : stability parameter, 0 < r <= 0.25
+  --steps  : number of time steps
+  --out    : optional binary output filename
+
+Output:
+  Raw little-endian doubles, row-major, including boundaries.
+  One key=value summary line with timing and Case V errors.
+
+Results:
+  results/serial_convergence_full.csv
+  results/plots/serial_convergence.png
+  results/stability_case1_summary.txt
+  results/plots/stability_case1_comparison.png

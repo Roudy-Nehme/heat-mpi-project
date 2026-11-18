@@ -1,0 +1,32 @@
+Part 1 — Stability experiment for Case 1
+
+Grid size: N = 32
+
+Stable run:
+  r = 0.25
+  steps = 210
+  final time = 0.05126953125
+  minimum interior temperature = 0.419240
+  maximum interior temperature = 0.994167
+  interior nodes outside [0,1] = 0
+
+Unstable run:
+  r = 0.2625
+  steps = 200
+  final time = 0.05126953125
+  minimum interior temperature = -609.638577
+  maximum interior temperature = 609.426805
+  interior nodes outside [0,1] = 961
+
+First observed instability:
+  first physical-range violation = step 112
+  physical time = 0.0287109375
+  initially affected interior nodes = 8
+  location = symmetrically near the four corners
+  first observed temperature = approximately 1.000023
+  detection criterion = temperature outside [0,1]
+
+Conclusion:
+  The stable run remains bounded and smooth.
+  The unstable run blows up dramatically and produces unphysical values.
+  This confirms the stability condition r <= 0.25 for the explicit 2D heat scheme.

@@ -1,6 +1,11 @@
+#include <chrono>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <fstream>
+#include <iomanip>
 #include <iostream>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -13,6 +18,8 @@ int main(int argc, char* argv[]) {
     double r = 0.2;
     int steps = 20;
     std::string case_name = "1";
+    std::string decomp = "serial";
+    std::string output_path;
 
     // Read command-line options.
     try {
@@ -24,7 +31,11 @@ int main(int argc, char* argv[]) {
                 return 1;
             }
 
-            if (option == "--case") {
+            if (option == "--decomp") {
+                decomp = argv[++k];
+            } else if (option == "--out") {
+                output_path = argv[++k];
+            } else if (option == "--case") {
                 case_name = argv[++k];
             } else if (option == "--N") {
                 N = std::stoi(argv[++k]);
@@ -43,6 +54,11 @@ int main(int argc, char* argv[]) {
     }
 
     // Check input values and numerical stability.
+    if (decomp != "serial") {
+        std::cerr << "Error: only --decomp serial is supported in Part 1\n";
+        return 1;
+    }
+
     if (case_name != "1" && case_name != "2" && case_name != "V") {
         std::cerr << "Error: supported cases are 1, 2 and V\n";
         return 1;
@@ -53,10 +69,22 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+#ifndef HEAT_STABILITY_EXPERIMENT
     if (!(r > 0.0 && r <= 0.25)) {
         std::cerr << "Error: unstable r. Require 0 < r <= 0.25\n";
         return 1;
     }
+#else
+    if (!(r > 0.0) || !std::isfinite(r)) {
+        std::cerr << "Error: r must be positive and finite\n";
+        return 1;
+    }
+    if (r > 0.25) {
+        std::cerr << "Warning: unstable time step enabled for Task 6.7\n";
+    }
+#endif
+
+    const auto total_start = std::chrono::steady_clock::now();
 
     std::vector<double> current(
         static_cast<std::size_t>(N + 1) * (N + 1), 0.0
@@ -81,6 +109,8 @@ int main(int argc, char* argv[]) {
         }
     }
 
+    const auto t_start = std::chrono::steady_clock::now();
+
     for (int step = 0; step < steps; ++step) {
         for (int j = 1; j < N; ++j) {
             for (int i = 1; i < N; ++i) {
@@ -98,17 +128,12 @@ int main(int argc, char* argv[]) {
         current.swap(next);
     }
 
-    std::cout << "Case: " << case_name << "\n";
-    std::cout << "N: " << N << "\n";
-    std::cout << "r: " << r << "\n";
-    std::cout << "Completed steps: " << steps << "\n";
-    std::cout << "Corner temperature: "
-              << current[idx(0, 0, N)] << "\n";
-    std::cout << "Near-corner temperature: "
-              << current[idx(1, 1, N)] << "\n";
-    std::cout << "Center temperature: "
-              << current[idx(N / 2, N / 2, N)] << "\n";
+    const auto t_stop = std::chrono::steady_clock::now();
+    const double elapsed_seconds =
+        std::chrono::duration<double>(t_stop - t_start).count();
 
+    double err_inf = 0.0;
+    double err_l2h = 0.0;
 
     // Case V: compare numerical and exact temperatures.
     if (case_name == "V") {
@@ -117,7 +142,7 @@ int main(int argc, char* argv[]) {
         const double h = 1.0 / N;
         const double time = steps * r * h * h;
 
-        double err_inf = 0.0;
+        err_inf = 0.0;
         double sum_squared = 0.0;
 
         for (int j = 0; j <= N; ++j) {
@@ -141,13 +166,66 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        const double err_l2h = h * std::sqrt(sum_squared);
+        err_l2h = h * std::sqrt(sum_squared);
 
-        std::cout << std::scientific;
-        std::cout << "Final time: " << time << "\n";
-        std::cout << "err_inf=" << err_inf << "\n";
-        std::cout << "err_l2h=" << err_l2h << "\n";
     }
+
+
+    // Write the entire final grid as raw little-endian doubles.
+    if (!output_path.empty()) {
+        static_assert(sizeof(double) == 8 &&
+                      std::numeric_limits<double>::is_iec559,
+                      "Binary output requires IEEE 754 64-bit doubles");
+
+        const std::uint16_t endian_test = 1;
+        if (*reinterpret_cast<const unsigned char*>(&endian_test) != 1) {
+            std::cerr << "Error: little-endian system required\n";
+            return 1;
+        }
+
+        std::ofstream output(output_path, std::ios::binary);
+        if (!output) {
+            std::cerr << "Error: cannot open output file\n";
+            return 1;
+        }
+
+        output.write(
+            reinterpret_cast<const char*>(current.data()),
+            static_cast<std::streamsize>(
+                current.size() * sizeof(double)
+            )
+        );
+
+        output.close();
+
+        if (!output) {
+            std::cerr << "Error: failed to write output file\n";
+            return 1;
+        }
+    }
+
+
+    const auto total_stop = std::chrono::steady_clock::now();
+    const double total_seconds =
+        std::chrono::duration<double>(total_stop - total_start).count();
+
+    std::cout << std::setprecision(12)
+              << "decomp=" << decomp
+              << " case=" << case_name
+              << " P=1"
+              << " N=" << N
+              << " r=" << r
+              << " steps=" << steps
+              << " t_total=" << total_seconds
+              << " t_comp=" << elapsed_seconds
+              << " t_comm=0";
+
+    if (case_name == "V") {
+        std::cout << " err_inf=" << err_inf
+                  << " err_l2h=" << err_l2h;
+    }
+
+    std::cout << "\n";
 
     return 0;
 }
