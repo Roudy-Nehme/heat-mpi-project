@@ -4,6 +4,7 @@
 // Entry points supplied by the two existing solvers.
 int heat_serial_main(int argc, char** argv);
 int heat_strips_main(int argc, char** argv);
+int heat_blocks_main(int argc, char** argv);
 
 int main(int argc, char** argv) {
     std::string decomp = "serial";
@@ -23,6 +24,9 @@ int main(int argc, char** argv) {
 
     if (decomp == "strips")
         return heat_strips_main(argc, argv);
+
+    if (decomp == "blocks")
+        return heat_blocks_main(argc, argv);
 
     std::cerr << "Unknown decomposition: " << decomp << "\n";
     return 1;
