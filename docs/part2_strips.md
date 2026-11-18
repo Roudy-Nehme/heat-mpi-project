@@ -77,6 +77,11 @@ Verified results:
 - Cases 1, 2, and V passed across three VMs over Tailscale.
 - The updated three-VM executable passed its final Case V test.
 
+The final unified heat executable passed distributed tests
+with P=3 and P=4 for Cases 1, 2, and V.
+For P=4, Roudy hosted two ranks, while Bob and Charbel
+hosted one rank each.
+
 The three-VM verification script is:
     scripts/check_strips_3vm.sh
 

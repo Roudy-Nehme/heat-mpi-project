@@ -1,12 +1,24 @@
 ===== Three-VM test: case=1 =====
-decomp=serial case=1 P=1 N=11 r=0.2 steps=8 t_total=7.9473e-05 t_comp=7.57e-07 t_comm=0
-decomp=strips case=1 P=3 N=11 r=0.2 steps=8 t_total=2.343549707 t_comp=5.81099999963e-06 t_comm=2.343541862
-PASS case=1: bit-for-bit identical
+decomp=serial case=1 P=1 N=11 r=0.2 steps=8 t_total=9.268e-05 t_comp=7.8e-07 t_comm=0
+decomp=strips case=1 P=3 N=11 r=0.2 steps=8 t_total=2.044870229 t_comp=6.23700000013e-06 t_comm=2.044860232
+PASS P=3 case=1: bit-for-bit identical
 ===== Three-VM test: case=2 =====
-decomp=serial case=2 P=1 N=11 r=0.2 steps=8 t_total=0.000324697 t_comp=1.119e-06 t_comm=0
-decomp=strips case=2 P=3 N=11 r=0.2 steps=8 t_total=2.187660144 t_comp=4.73500000009e-06 t_comm=2.187652331
-PASS case=2: bit-for-bit identical
+decomp=serial case=2 P=1 N=11 r=0.2 steps=8 t_total=0.000170406 t_comp=6.62e-07 t_comm=0
+decomp=strips case=2 P=3 N=11 r=0.2 steps=8 t_total=2.037555173 t_comp=5.72500000007e-06 t_comm=2.037544493
+PASS P=3 case=2: bit-for-bit identical
 ===== Three-VM test: case=V =====
-decomp=serial case=V P=1 N=11 r=0.2 steps=8 t_total=0.000206056 t_comp=7.88e-07 t_comm=0 err_inf=0.00190249278121 err_l2h=0.000970910744169
-decomp=strips case=V P=3 N=11 r=0.2 steps=8 t_total=1.846441681 t_comp=4.03000000027e-06 t_comm=1.846431345 err_inf=0.00190249278121 err_l2h=0.000970910744169
-PASS case=V: bit-for-bit identical
+decomp=serial case=V P=1 N=11 r=0.2 steps=8 t_total=0.000196645 t_comp=7.76e-07 t_comm=0 err_inf=0.00190249278121 err_l2h=0.000970910744169
+decomp=strips case=V P=3 N=11 r=0.2 steps=8 t_total=1.867899728 t_comp=5.16400000028e-06 t_comm=1.867889218 err_inf=0.00190249278121 err_l2h=0.000970910744169
+PASS P=3 case=V: bit-for-bit identical
+===== Three-VM test: case=1 =====
+decomp=serial case=1 P=1 N=11 r=0.2 steps=8 t_total=0.000376514 t_comp=1.084e-06 t_comm=0
+decomp=strips case=1 P=4 N=11 r=0.2 steps=8 t_total=1.910357391 t_comp=6.3589999999e-06 t_comm=1.910347583
+PASS P=4 case=1: bit-for-bit identical
+===== Three-VM test: case=2 =====
+decomp=serial case=2 P=1 N=11 r=0.2 steps=8 t_total=0.001538181 t_comp=1.149e-06 t_comm=0
+decomp=strips case=2 P=4 N=11 r=0.2 steps=8 t_total=2.254164113 t_comp=4.51499999987e-06 t_comm=2.254155497
+PASS P=4 case=2: bit-for-bit identical
+===== Three-VM test: case=V =====
+decomp=serial case=V P=1 N=11 r=0.2 steps=8 t_total=0.000773981 t_comp=1.078e-06 t_comm=0 err_inf=0.00190249278121 err_l2h=0.000970910744169
+decomp=strips case=V P=4 N=11 r=0.2 steps=8 t_total=1.765225828 t_comp=4.7580000001e-06 t_comm=1.76521737 err_inf=0.00190249278121 err_l2h=0.000970910744169
+PASS P=4 case=V: bit-for-bit identical
