@@ -109,11 +109,10 @@ Open MPI 4.1.6 was verified on all three machines.
 
 ## Remaining project integration
 
-The serial and strip solvers currently build as separate
-executables: heat and heat_strips.
+The unified heat executable supports --decomp serial and
+--decomp strips. The standalone heat_strips executable is
+retained for validation scripts.
 
-The final project interface must also provide decomposition
-selection through the documented command-line interface.
 Part 3 will add the 2D block decomposition.
 
 Formal scaling measurements belong to Part 4.

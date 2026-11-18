@@ -88,7 +88,7 @@ Neighboring ranks exchange ghost rows using MPI_Sendrecv.
 ### Build
 Run: make
 
-This builds heat (serial) and heat_strips (MPI).
+This builds heat (unified serial/MPI executable) and heat_strips (standalone MPI executable).
 
 ### Run
 mpirun --oversubscribe -np 3 ./heat_strips --decomp strips --case V --N 32 --r 0.2 --steps 256 --out /tmp/mpi_heat.bin
@@ -102,4 +102,4 @@ Three-VM Tailscale validation:
 Implementation: docs/part2_strips.md
 Test results: results/part2_3vm_validation.log
 
-Note: The serial and MPI solvers currently use separate executables.
+The unified ./heat executable supports --decomp serial and --decomp strips. The standalone ./heat_strips executable remains available for validation.
