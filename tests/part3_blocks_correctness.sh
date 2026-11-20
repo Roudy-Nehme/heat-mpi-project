@@ -16,7 +16,7 @@ for N in 8 11 32; do
           --N "$N" --r 0.2 --steps 25 \
           --out "$tmp/serial.bin" >/dev/null
 
-        for P in 1 2; do
+        for P in 1 2 3; do
             for mode in strips blocks; do
 
                 mpirun --bind-to none -np "$P" \
@@ -38,4 +38,4 @@ for N in 8 11 32; do
     done
 done
 
-echo "PART 3 LOCAL CORRECTNESS: $passed/36 PASSED"
+echo "PART 3 LOCAL CORRECTNESS: $passed/54 PASSED"
