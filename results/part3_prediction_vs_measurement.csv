@@ -1,7 +1,7 @@
-P,N,predicted_strips_s,predicted_blocks_s,predicted_winner,measured_strips_s,measured_blocks_s,measured_winner
-4,512,0.181061183,0.319754516,strips,3.806747,5.729056,strips
-4,2048,0.308164733,0.446858066,strips,9.452356,10.774162,strips
-4,8192,0.816578930,0.955272264,strips,41.336290,34.837272,blocks
-8,512,0.181061183,0.309162554,strips,,,NOT MEASURED
-8,2048,0.308164733,0.404490216,strips,,,NOT MEASURED
-8,8192,0.816578930,0.785800864,blocks,,,NOT MEASURED
+P,N,predicted_strips_s,predicted_blocks_s,predicted_winner,measured_strips_s,measured_blocks_s,measured_winner,measurement_condition
+4,512,0.181061183,0.319754516,strips,3.806747,5.729056,strips,not_oversubscribed
+4,2048,0.308164733,0.446858066,strips,9.452356,10.774162,strips,not_oversubscribed
+4,8192,0.816578930,0.955272264,strips,41.336290,34.837272,blocks,not_oversubscribed
+8,512,0.181061183,0.309162554,strips,22.855214,28.415863,strips,oversubscribed_8_processes_6_vcpus
+8,2048,0.308164733,0.404490216,strips,32.154603,54.022452,strips,oversubscribed_8_processes_6_vcpus
+8,8192,0.816578930,0.785800864,blocks,116.215540,114.929888,blocks,oversubscribed_8_processes_6_vcpus

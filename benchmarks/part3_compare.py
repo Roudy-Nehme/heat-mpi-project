@@ -9,6 +9,7 @@ parser.add_argument("--N", type=int, action="append")
 parser.add_argument("--steps", type=int, default=20)
 parser.add_argument("--repeats", type=int, default=3)
 parser.add_argument("--hosts", default="")
+parser.add_argument("--oversubscribe", action="store_true")
 args = parser.parse_args()
 
 sizes = args.N or [512, 2048, 8192]
@@ -18,6 +19,11 @@ output = Path(
     f"results/raw/part3_P{args.P}_"
     f"{'cluster' if args.hosts else 'local'}.csv"
 )
+if args.oversubscribe:
+    output = output.with_name(
+        output.stem + "_oversubscribed.csv"
+    )
+
 output.parent.mkdir(parents=True, exist_ok=True)
 
 fields = [
@@ -36,6 +42,9 @@ with output.open("w", newline="") as f:
                     "mpirun", "-np", str(args.P),
                     "--bind-to", "none"
                 ]
+
+                if args.oversubscribe:
+                    cmd.append("--oversubscribe")
 
                 if args.hosts:
                     cmd += [
