@@ -23,3 +23,6 @@ __pycache__/
 
 # Fast MPI benchmark executable
 /pingpong_remote_fast
+
+/heat_strips
+/src/heat.cpp.backup

@@ -99,3 +99,26 @@ I’ll compare the local files and GitHub commit against your checklist, includi
 
 I verified that GitHub’s `main` contains `README.md`, `AGENTS.md` with all eight rules, and `llm_log/LOG.md` with both interactions. The local `src/`, `scripts/`, `results/`, and `plots/` folders are present and empty, so GitHub won’t display them yet. The working tree is clean. I verified the files on disk. The VS Code Explorer view remains unverified.
 ````
+
+## Retrospective ChatGPT Conversation Archive
+
+- Team member: Roudy Nehme
+- AI tool: ChatGPT
+- Coverage: Parts 0-4 and final preparation.
+
+### Parts 0-3 - Guide MPI Project Setup
+
+https://chatgpt.com/g/g-p-6af8ac828654819182f4be83e46c6a55-heat-mpi/shared/c/6afb213b-e8b8-83eb-8843-aee4b6d0259b?owner_user_id=user-5sVQp5Z8NYhAeR4q4GCTm9iX
+
+### Part 4 - Part 4 Command Setup
+
+https://chatgpt.com/g/g-p-6af8ac828654819182f4be83e46c6a55-heat-mpi/shared/c/6b0084fc-4a08-83eb-952f-58000bd3ebe5?owner_user_id=user-5sVQp5Z8NYhAeR4q4GCTm9iX
+
+### Logging limitations
+
+Logging was consolidated retrospectively.
+Shared links require ChatGPT authentication.
+PDF exports omitted assistant responses.
+Complete offline transcripts and per-interaction
+metadata remain outstanding.
+

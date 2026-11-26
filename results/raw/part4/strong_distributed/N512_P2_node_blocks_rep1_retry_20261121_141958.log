@@ -1,0 +1,8 @@
+Case 1 initialization: corner=0 bottom=1 left=1
+Initialization: PASSED
+Halo exchange: PASSED
+decomp=blocks case=1 P=2 N=512 r=0.24 steps=500 t_total=95.701364025 t_comp=0.576800886 t_comm=95.515355126
+Case 1 after 500 steps: corner=0.997355460222
+Block configuration: N=512 P=2 grid=2x1 case=1 r=0.24 steps=500
+Rank 0 x=1..256 y=1..511
+Rank 1 x=257..511 y=1..511

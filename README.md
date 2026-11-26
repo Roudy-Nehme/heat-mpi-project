@@ -38,8 +38,11 @@ mpirun --hostfile hosts -np 6 \
 ## Current Development Status
 Part 0: Cluster setup and network benchmarking.
 
-Part 1: Serial solver tested; final checks in progress.
-Parts 2-4: Implementation and analysis pending.
+Part 1: Serial solver completed.
+Part 2: MPI strips completed.
+Part 3: MPI blocks and distributed validation completed.
+Part 4: Performance study completed for selected configurations.
+Part 5: Optional CUDA implementation not attempted.
 
 ## Results
 Raw benchmark measurements are stored in results/raw/.
@@ -63,7 +66,7 @@ Run Case V:
   ./heat --decomp serial --case V --N 64 --r 0.2 --steps 1024 --out caseV.bin
 
 Options:
-  --decomp : serial (MPI modes will be added later)
+  --decomp : serial, strips, or blocks
   --case   : 1, 2, or V
   --N      : grid intervals per direction
   --r      : stability parameter, 0 < r <= 0.25
@@ -102,4 +105,82 @@ Three-VM Tailscale validation:
 Implementation: docs/part2_strips.md
 Test results: results/part2_3vm_validation.log
 
-The unified ./heat executable supports --decomp serial and --decomp strips. The standalone ./heat_strips executable remains available for validation.
+The unified ./heat executable supports --decomp serial, strips, and blocks. The standalone ./heat_strips executable remains available for validation.
+
+
+## Part 3: MPI Block Solver
+
+The block solver uses a Cartesian MPI process grid,
+ghost layers, and MPI_Sendrecv halo exchanges.
+
+Build:
+    make
+
+Run locally:
+    mpirun -np 3 ./heat --decomp blocks --case 1 --N 512 --r 0.24 --steps 500
+
+## Part 4: Performance Study
+
+Benchmark settings:
+- 500 time steps
+- r = 0.24
+- Three valid repetitions per collected configuration
+
+Measurements:
+- Serial baseline: 45
+- Strong scaling: 174
+- Weak scaling: 54
+- Total successful measurements: 273
+- Strong and weak configurations: 76
+- Generated figures: 17
+
+### Experimental coverage
+
+Strong scaling:
+- N=512: P=1-8, both applicable placements.
+- N=2048: P=1-4 and P=5 slot.
+- N=8192: P=1-3 and P=4 slot.
+
+Weak scaling:
+- P=1-4, both applicable placements.
+- P=5-6, slot only.
+
+Remaining configurations were omitted to reduce
+benchmark execution time. Missing measurements
+are not replaced with theoretical predictions.
+
+### Main findings
+
+Local execution outperformed distributed execution
+for all measured strong-scaling grid sizes.
+
+Communication dominated distributed execution
+over Tailscale.
+
+Median absolute percentage model errors:
+- Strong scaling: 27.376 percent.
+- Weak scaling: 25.854 percent.
+
+The hypothetical cluster assumes 1 microsecond
+latency and 10 GB/s bandwidth. These are model
+assumptions, not measured cluster parameters.
+
+### Reproduce analysis
+
+    python3 scripts/part4_communication_analysis.py
+    python3 scripts/part4_plot_communication.py
+    python3 scripts/part4_plot_scaling.py
+    python3 scripts/part4_performance_model.py
+
+### Preview benchmark status
+
+    python3 scripts/part4_auto.py --kind strong
+    python3 scripts/part4_auto.py --kind weak
+
+Use --run only to execute missing benchmarks.
+
+### Results
+
+Raw measurements: results/raw/part4/
+Summary CSV files: results/part4_*.csv
+Figures: results/plots/part4_*.png
