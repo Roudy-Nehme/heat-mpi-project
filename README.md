@@ -184,3 +184,33 @@ Use --run only to execute missing benchmarks.
 Raw measurements: results/raw/part4/
 Summary CSV files: results/part4_*.csv
 Figures: results/plots/part4_*.png
+
+## CPU optimization build
+
+`make` builds with OpenMP and the compiler's default instruction set.
+For a machine that supports AVX, use `make clean && make ARCH_FLAGS=-mavx`.
+Use the default build on a mixed cluster unless every host supports the
+selected instruction set. Set `OPENMP_FLAGS=` to build without OpenMP.
+
+The serial mode remains single-threaded by default. For a larger grid, opt
+into a shared-memory run with:
+
+    OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE ./heat --decomp serial --case 2 --N 2048 --steps 120 --r 0.24
+
+The threaded stencil is enabled from N=128. Each thread updates its own rows.
+An implicit barrier completes each time step before any thread reads the new
+grid. SIMD operates across columns in the serial, strips and blocks solvers.
+The stencil preserves the original order of operations and disables fused
+multiply-add contraction.
+
+Run `bash tests/part3_blocks_correctness.sh` after building with Open MPI to
+compare serial, strips and blocks output byte for byte. The optimized build passed all 87 local Open MPI comparisons on Ubuntu.
+Historical MPI results in this snapshot predate these changes.
+
+MPI strips and blocks post all halo receives and sends before updating the
+strict interior. They wait for requests to complete before touching the
+ghost-dependent cells or swapping buffers. This permits communication and
+computation to overlap when the MPI runtime makes progress. Thin partitions
+have little or no work to overlap. The timed communication field measures
+posting and exposed wait time, so it differs from the original blocking
+exchange time. Benchmark total time before drawing speedup conclusions.

@@ -278,53 +278,55 @@ int main(int argc, char** argv) {
     MPI_Barrier(cart);
     const double total_start = MPI_Wtime();
 
+    const double center_weight = 1.0 - 4.0 * r;
     for (int step = 0; step < steps; ++step) {
+        double* field = current.data();
+        MPI_Request requests[8];
+        const double post_start = MPI_Wtime();
+        MPI_Irecv(field + (ny + 1) * width + 1, nx, MPI_DOUBLE, up, 40, cart, &requests[0]);
+        MPI_Irecv(field + 1, nx, MPI_DOUBLE, down, 41, cart, &requests[1]);
+        MPI_Irecv(field + width + nx + 1, 1, step_column, right, 42, cart, &requests[2]);
+        MPI_Irecv(field + width, 1, step_column, left, 43, cart, &requests[3]);
+        MPI_Isend(field + width + 1, nx, MPI_DOUBLE, down, 40, cart, &requests[4]);
+        MPI_Isend(field + ny * width + 1, nx, MPI_DOUBLE, up, 41, cart, &requests[5]);
+        MPI_Isend(field + width + 1, 1, step_column, left, 42, cart, &requests[6]);
+        MPI_Isend(field + width + nx, 1, step_column, right, 43, cart, &requests[7]);
+        t_comm += MPI_Wtime() - post_start;
 
-        const double comm_start = MPI_Wtime();
-
-        // Exchange bottom and top ghost rows.
-        MPI_Sendrecv(
-            &current[width + 1], nx, MPI_DOUBLE, down, 40,
-            &current[(ny + 1) * width + 1],
-            nx, MPI_DOUBLE, up, 40,
-            cart, MPI_STATUS_IGNORE);
-
-        MPI_Sendrecv(
-            &current[ny * width + 1], nx, MPI_DOUBLE, up, 41,
-            &current[1], nx, MPI_DOUBLE, down, 41,
-            cart, MPI_STATUS_IGNORE);
-
-        // Exchange left and right ghost columns.
-        MPI_Sendrecv(
-            &current[width + 1], 1, step_column, left, 42,
-            &current[width + nx + 1],
-            1, step_column, right, 42,
-            cart, MPI_STATUS_IGNORE);
-
-        MPI_Sendrecv(
-            &current[width + nx], 1, step_column, right, 43,
-            &current[width], 1, step_column, left, 43,
-            cart, MPI_STATUS_IGNORE);
-
-        t_comm += MPI_Wtime() - comm_start;
-
-        const double comp_start = MPI_Wtime();
-
-        // Update only the owned interior cells.
-        for (int j = 1; j <= ny; ++j) {
-            for (int i = 1; i <= nx; ++i) {
-                const int k = j * width + i;
-
-                next[k] =
-                    (1.0 - 4.0 * r) * current[k]
-                    + r * (current[k - 1] + current[k + 1]
-                         + current[k - width]
-                         + current[k + width]);
+        const auto update = [&](int j, int first, int last) {
+            const double* row = field + j * width;
+            const double* north = row - width;
+            const double* south = row + width;
+            double* out = next.data() + j * width;
+#ifdef _OPENMP
+#pragma omp simd
+#endif
+            for (int i = first; i <= last; ++i) {
+                out[i] = center_weight * row[i]
+                    + r * (row[i - 1] + row[i + 1] + north[i] + south[i]);
             }
-        }
+        };
 
+        double start = MPI_Wtime();
+        // The strict interior never reads an incoming ghost cell.
+        for (int j = 2; j < ny; ++j) {
+            update(j, 2, nx - 1);
+        }
+        t_comp += MPI_Wtime() - start;
+
+        start = MPI_Wtime();
+        MPI_Waitall(8, requests, MPI_STATUSES_IGNORE);
+        t_comm += MPI_Wtime() - start;
+
+        start = MPI_Wtime();
+        update(1, 1, nx);
+        if (ny > 1) update(ny, 1, nx);
+        for (int j = 2; j < ny; ++j) {
+            update(j, 1, 1);
+            if (nx > 1) update(j, nx, nx);
+        }
         current.swap(next);
-        t_comp += MPI_Wtime() - comp_start;
+        t_comp += MPI_Wtime() - start;
     }
 
     const double t_total = MPI_Wtime() - total_start;

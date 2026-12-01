@@ -141,46 +141,52 @@ int main(int argc, char** argv) {
     MPI_Barrier(MPI_COMM_WORLD);
     const double total_start = MPI_Wtime();
 
+    const double center_weight = 1.0 - 4.0 * r;
     for (int step = 0; step < steps; ++step) {
-        double start_time = MPI_Wtime();
+        double* field = local.data();
+        MPI_Request requests[4];
+        const double post_start = MPI_Wtime();
+        MPI_Irecv(field + (owned + 1) * width, width, MPI_DOUBLE, above, 10,
+                  MPI_COMM_WORLD, &requests[0]);
+        MPI_Irecv(field, width, MPI_DOUBLE, below, 11,
+                  MPI_COMM_WORLD, &requests[1]);
+        MPI_Isend(field + width, width, MPI_DOUBLE, below, 10,
+                  MPI_COMM_WORLD, &requests[2]);
+        MPI_Isend(field + owned * width, width, MPI_DOUBLE, above, 11,
+                  MPI_COMM_WORLD, &requests[3]);
+        t_comm += MPI_Wtime() - post_start;
 
-        // Send the bottom owned row down; receive the top ghost.
-        MPI_Sendrecv(
-            local.data() + width, width, MPI_DOUBLE, below, 10,
-            local.data() + (owned + 1) * width,
-            width, MPI_DOUBLE, above, 10,
-            MPI_COMM_WORLD, MPI_STATUS_IGNORE
-        );
-
-        // Send the top owned row up; receive the bottom ghost.
-        MPI_Sendrecv(
-            local.data() + owned * width,
-            width, MPI_DOUBLE, above, 11,
-            local.data(), width, MPI_DOUBLE, below, 11,
-            MPI_COMM_WORLD, MPI_STATUS_IGNORE
-        );
-
-        t_comm += MPI_Wtime() - start_time;
-
-        start_time = MPI_Wtime();
-
-        for (int j = 1; j <= owned; ++j) {
+        const auto update_row = [&](int j) {
+            const double* row = field + j * width;
+            const double* north = row - width;
+            const double* south = row + width;
+            double* out = next.data() + j * width;
+#ifdef _OPENMP
+#pragma omp simd
+#endif
             for (int i = 1; i < N; ++i) {
-                const int k = j * width + i;
-
-                next[k] =
-                    (1.0 - 4.0 * r) * local[k]
-                    + r * (
-                        local[k - 1] + local[k + 1]
-                        + local[k - width] + local[k + width]
-                    );
+                out[i] = center_weight * row[i]
+                    + r * (row[i - 1] + row[i + 1] + north[i] + south[i]);
             }
+        };
+
+        double start = MPI_Wtime();
+        // Rows adjacent to a ghost cell are updated after the receive.
+        for (int j = 2; j < owned; ++j) {
+            update_row(j);
         }
+        t_comp += MPI_Wtime() - start;
 
+        start = MPI_Wtime();
+        MPI_Waitall(4, requests, MPI_STATUSES_IGNORE);
+        t_comm += MPI_Wtime() - start;
+
+        start = MPI_Wtime();
+        update_row(1);
+        if (owned > 1) update_row(owned);
         local.swap(next);
-        t_comp += MPI_Wtime() - start_time;
+        t_comp += MPI_Wtime() - start;
     }
-
 
     const double local_total = MPI_Wtime() - total_start;
 

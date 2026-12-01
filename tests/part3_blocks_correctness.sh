@@ -8,7 +8,7 @@ trap 'rm -rf "$tmp"' EXIT
 
 passed=0
 
-for N in 8 11 32; do
+for N in 3 8 11 32; do
     for scenario in 1 2 V; do
 
         ./heat --decomp serial \
@@ -16,8 +16,11 @@ for N in 8 11 32; do
           --N "$N" --r 0.2 --steps 25 \
           --out "$tmp/serial.bin" >/dev/null
 
-        for P in 1 2 3; do
+        for P in 1 2 3 4; do
             for mode in strips blocks; do
+                if [[ "$N" == 3 && ( "$P" == 3 || ( "$P" == 4 && "$mode" == strips ) ) ]]; then
+                    continue
+                fi
 
                 mpirun --bind-to none -np "$P" \
                   ./heat --decomp "$mode" \
@@ -38,4 +41,4 @@ for N in 8 11 32; do
     done
 done
 
-echo "PART 3 LOCAL CORRECTNESS: $passed/54 PASSED"
+echo "PART 3 LOCAL CORRECTNESS: $passed/87 PASSED"

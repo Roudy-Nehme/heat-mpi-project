@@ -9,6 +9,10 @@
 #include <string>
 #include <vector>
 
+#ifdef _OPENMP
+#include <cstdlib>
+#endif
+
 std::size_t idx(int i, int j, int N) {
     return static_cast<std::size_t>(j) * (N + 1) + i;
 }
@@ -111,20 +115,41 @@ int main(int argc, char* argv[]) {
 
     const auto t_start = std::chrono::steady_clock::now();
 
-    for (int step = 0; step < steps; ++step) {
-        for (int j = 1; j < N; ++j) {
-            for (int i = 1; i < N; ++i) {
-                next[idx(i, j, N)] =
-                    (1.0 - 4.0 * r) * current[idx(i, j, N)]
-                    + r * (
-                        current[idx(i - 1, j, N)]
-                        + current[idx(i + 1, j, N)]
-                        + current[idx(i, j - 1, N)]
-                        + current[idx(i, j + 1, N)]
-                    );
+    const std::size_t stride = static_cast<std::size_t>(N) + 1;
+    const double center_weight = 1.0 - 4.0 * r;
+    double* const first = current.data();
+    double* const second = next.data();
+#ifdef _OPENMP
+    // Preserve the one-thread baseline unless the caller explicitly requests OpenMP.
+    const bool use_threads = std::getenv("OMP_NUM_THREADS") != nullptr && N >= 128;
+#pragma omp parallel if(use_threads)
+#endif
+    {
+        for (int step = 0; step < steps; ++step) {
+            // Every thread selects the same buffers. The worksharing barrier
+            // finishes all destination rows before the next step reads them.
+            const double* source = step % 2 == 0 ? first : second;
+            double* destination = step % 2 == 0 ? second : first;
+#ifdef _OPENMP
+#pragma omp for schedule(static)
+#endif
+            for (int j = 1; j < N; ++j) {
+                const auto offset = static_cast<std::size_t>(j) * stride;
+                const double* row = source + offset;
+                const double* north = row - stride;
+                const double* south = row + stride;
+                double* output = destination + offset;
+#ifdef _OPENMP
+#pragma omp simd
+#endif
+                for (int i = 1; i < N; ++i) {
+                    output[i] = center_weight * row[i]
+                        + r * (row[i - 1] + row[i + 1] + north[i] + south[i]);
+                }
             }
         }
-
+    }
+    if (steps % 2 != 0) {
         current.swap(next);
     }
 
